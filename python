@@ -1,0 +1,155 @@
+# ============================================
+# Predictive Analytics Using Historical Data
+# ============================================
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import (
+    mean_absolute_error,
+    mean_squared_error,
+    r2_score
+)
+
+# ---------------------------------------
+# Step 1: Load Dataset
+# ---------------------------------------
+
+data = pd.read_csv("historical_data.csv")
+
+print("\nDataset")
+print(data.head())
+
+# ---------------------------------------
+# Step 2: Data Cleaning
+# ---------------------------------------
+
+print("\nMissing Values")
+print(data.isnull().sum())
+
+# Remove missing values
+data = data.dropna()
+
+# Remove duplicate rows
+data = data.drop_duplicates()
+
+# ---------------------------------------
+# Step 3: Exploratory Data Analysis
+# ---------------------------------------
+
+sns.set(style="whitegrid")
+
+plt.figure(figsize=(8,5))
+sns.lineplot(x="Year", y="Sales", data=data, marker="o")
+plt.title("Historical Sales Trend")
+plt.show()
+
+# ---------------------------------------
+# Step 4: Feature Selection
+# ---------------------------------------
+
+X = data[['Year']]
+y = data['Sales']
+
+# ---------------------------------------
+# Step 5: Train-Test Split
+# ---------------------------------------
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42
+)
+
+# ---------------------------------------
+# Step 6: Train Model
+# ---------------------------------------
+
+model = LinearRegression()
+
+model.fit(X_train, y_train)
+
+# ---------------------------------------
+# Step 7: Prediction
+# ---------------------------------------
+
+y_pred = model.predict(X_test)
+
+# ---------------------------------------
+# Step 8: Model Evaluation
+# ---------------------------------------
+
+mae = mean_absolute_error(y_test, y_pred)
+mse = mean_squared_error(y_test, y_pred)
+rmse = np.sqrt(mse)
+r2 = r2_score(y_test, y_pred)
+
+print("\nModel Performance")
+print("------------------------")
+print("MAE :", round(mae,2))
+print("MSE :", round(mse,2))
+print("RMSE:", round(rmse,2))
+print("R2 Score:", round(r2,2))
+
+# ---------------------------------------
+# Step 9: Predict Future Values
+# ---------------------------------------
+
+future_years = pd.DataFrame({
+    "Year":[2025,2026,2027,2028,2029,2030]
+})
+
+future_predictions = model.predict(future_years)
+
+future_df = pd.DataFrame({
+    "Year":future_years["Year"],
+    "Predicted Sales":future_predictions
+})
+
+print("\nFuture Forecast")
+print(future_df)
+
+# ---------------------------------------
+# Step 10: Visualization
+# ---------------------------------------
+
+plt.figure(figsize=(10,6))
+
+# Original data
+plt.scatter(
+    data["Year"],
+    data["Sales"],
+    color="blue",
+    label="Historical Data"
+)
+
+# Regression Line
+plt.plot(
+    data["Year"],
+    model.predict(X),
+    color="green",
+    linewidth=2,
+    label="Regression Line"
+)
+
+# Future Prediction
+plt.plot(
+    future_df["Year"],
+    future_df["Predicted Sales"],
+    color="red",
+    linestyle="--",
+    marker="o",
+    label="Forecast"
+)
+
+plt.title("Sales Prediction Using Linear Regression")
+plt.xlabel("Year")
+plt.ylabel("Sales")
+plt.legend()
+
+plt.show()
